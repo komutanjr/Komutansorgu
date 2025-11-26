@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Komutan System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: url('https://i.ibb.co/6J71DfsR/8e30ba26eeec3ae90ca374bcd56fbac8.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            display: flex;
+            flex: 1;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 320px;
+            background: rgba(0, 0, 0, 0.95);
+            height: 100vh;
+            position: fixed;
+            left: -320px;
+            top: 0;
+            transition: left 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+            box-shadow: 2px 0 15px rgba(255, 215, 0, 0.3);
+            border-right: 1px solid #ffd700;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: rgba(20, 20, 20, 0.9);
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid #ffd700;
+        }
+
+        .profile-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid #ffd700;
+            margin-right: 15px;
+            object-fit: cover;
+        }
+
+        .profile-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-info h3 {
+            color: #ffd700;
+            font-size: 18px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .verified-badge {
+            color: #1e90ff;
+            font-size: 16px;
+            text-shadow: 0 0 10px rgba(30, 144, 255, 0.7);
+            animation: pulse-blue 2s infinite;
+        }
+
+        @keyframes pulse-blue {
+            0% { transform: scale(1); text-shadow: 0 0 5px rgba(30, 144, 255, 0.7); }
+            50% { transform: scale(1.1); text-shadow: 0 0 15px rgba(30, 144, 255, 0.9); }
+            100% { transform: scale(1); text-shadow: 0 0 5px rgba(30, 144, 255, 0.7); }
+        }
+
+        .profile-info span {
+            color: #ffd700;
+            font-size: 12px;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+
+        .sidebar-menu {
+            padding: 15px 0;
+        }
+
+        .menu-title {
+            padding: 10px 20px;
+            color: #ffd700;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #333;
+            margin-bottom: 10px;
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+
+        .menu-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            font-size: 14px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 215, 0, 0.1);
+            color: #ffd700;
+            border-left: 3px solid #ffd700;
+        }
+
+        .menu-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .menu-item .arrow {
+            margin-left: auto;
+            transition: transform 0.3s;
+        }
+
+        .menu-item.active .arrow {
+            transform: rotate(90deg);
+        }
+
+        .submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background: rgba(20, 20, 20, 0.8);
+        }
+
+        .submenu.active {
+            max-height: 500px;
+        }
+
+        .submenu-item {
+            padding: 10px 20px 10px 40px;
+            display: flex;
+            align-items: center;
+            color: #ccc;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 13px;
+            border-left: 3px solid transparent;
+        }
+
+        .submenu-item:hover {
+            background: rgba(255, 215, 0, 0.05);
+            color: #ffd700;
+            border-left: 3px solid #ffd700;
+        }
+
+        .premium-badge {
+            background: linear-gradient(45deg, #ffd700, #ffed4e, #ffd700);
+            color: #000;
+            font-size: 9px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            margin-left: auto;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+            animation: neon-pulse 2s infinite;
+        }
+
+        @keyframes neon-pulse {
+            0% { box-shadow: 0 0 5px rgba(255, 215, 0, 0.7); }
+            50% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.9), 0 0 20px rgba(255, 215, 0, 0.7); }
+            100% { box-shadow: 0 0 5px rgba(255, 215, 0, 0.7); }
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            transition: margin-left 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .menu-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #ffd700;
+            border: 2px solid #ffd700;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+            transition: all 0.3s;
+        }
+
+        .menu-toggle:hover {
+            background: rgba(255, 215, 0, 0.2);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.7);
+        }
+
+        .welcome-section {
+            max-width: 800px;
+            padding: 40px;
+            background: rgba(0, 0, 0, 0.85);
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            border: 1px solid rgba(255, 215, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .welcome-section h1 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+        }
+
+        .welcome-section p {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #fff;
+        }
+
+        .welcome-icon {
+            font-size: 80px;
+            color: #ffd700;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); text-shadow: 0 0 10px rgba(255, 215, 0, 0.7); }
+            50% { transform: scale(1.1); text-shadow: 0 0 20px rgba(255, 215, 0, 0.9); }
+            100% { transform: scale(1); text-shadow: 0 0 10px rgba(255, 215, 0, 0.7); }
+        }
+
+        /* Query Form Styles */
+        .query-section {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.85);
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            border: 1px solid rgba(255, 215, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .query-section.active {
+            display: block;
+        }
+
+        .query-title {
+            font-size: 28px;
+            margin-bottom: 25px;
+            color: #ffd700;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .query-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 25%;
+            width: 50%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #ffd700, transparent);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 16px;
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 215, 0, 0.5);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5), inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+
+        .btn:hover {
+            background: linear-gradient(45deg, #ffed4e, #ffd700);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.6);
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            display: none;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .result-section.active {
+            display: block;
+        }
+
+        .result-title {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .result-content {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-family: monospace;
+            text-align: left;
+            color: #fff;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .back-button {
+            margin-top: 20px;
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+            border: 1px solid #ffd700;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 215, 0, 0.3);
+        }
+
+        /* EGM İhbar Formu Özel Stiller */
+        .egm-form .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .egm-form .form-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 280px;
+                left: -280px;
+            }
+            
+            .welcome-section, .query-section {
+                padding: 20px;
+            }
+            
+            .welcome-section h1 {
+                font-size: 28px;
+            }
+            
+            .welcome-section p {
+                font-size: 16px;
+            }
+            
+            .egm-form .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Menu -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="https://i.ibb.co/LddQKGgm/66bedee7a1f3b63b718bf2693dfce196.jpg" alt="KOMUTAN" class="profile-img">
+            <div class="profile-info">
+                <div>
+                    <h3>KOMUTAN <i class="fas fa-check-circle verified-badge"></i></h3>
+                    <span>ÜYE</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="sidebar-menu">
+            <!-- AİLE SORGULARI -->
+            <div class="menu-title">AİLE SORGULARI</div>
+            <div class="menu-item" data-menu="aile">
+                <i class="fas fa-users"></i> AİLE SORGULARI <i class="fas fa-chevron-right arrow"></i>
+            </div>
+            <div class="submenu" id="aile-menu">
+                <a href="#" class="submenu-item" data-query="aile">
+                    AİLE SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+                <a href="#" class="submenu-item" data-query="soyagaci">
+                    SOY AĞACI SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+                <a href="#" class="submenu-item" data-query="kardes">
+                    KARDEŞ SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+                <a href="#" class="submenu-item" data-query="cocuk">
+                    ÇOCUK SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+                <a href="#" class="submenu-item" data-query="es">
+                    EŞ SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+                <a href="#" class="submenu-item" data-query="sulale">
+                    SÜLALE SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+            </div>
+
+            <!-- GSM SORGULARI -->
+            <div class="menu-title">GSM SORGULARI</div>
+            <div class="menu-item" data-menu="gsm">
+                <i class="fas fa-mobile-alt"></i> GSM SORGULARI <i class="fas fa-chevron-right arrow"></i>
+            </div>
+            <div class="submenu" id="gsm-menu">
+                <a href="#" class="submenu-item" data-query="operator">
+                    GSM OPERATÖR SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+                <a href="#" class="submenu-item" data-query="gsm-tc">
+                    GSM TC SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+                <a href="#" class="submenu-item" data-query="tc-gsm">
+                    TC GSM SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+            </div>
+
+            <!-- TC SORGULARI -->
+            <div class="menu-title">TC SORGULARI</div>
+            <div class="menu-item" data-menu="tc">
+                <i class="fas fa-id-card"></i> TC SORGULARI <i class="fas fa-chevron-right arrow"></i>
+            </div>
+            <div class="submenu" id="tc-menu">
+                <a href="#" class="submenu-item" data-query="tc">
+                    TC SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+                <a href="#" class="submenu-item" data-query="tc2">
+                    TC SORGUSU 2 <span class="premium-badge">PREMIUM</span>
+                </a>
+                <a href="#" class="submenu-item" data-query="adsoyad">
+                    AD SOYAD SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+                <a href="#" class="submenu-item" data-query="yas">
+                    YAŞ SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+                <a href="#" class="submenu-item" data-query="burc">
+                    BURÇ SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+            </div>
+
+            <!-- ADRES SORGULARI -->
+            <div class="menu-title">ADRES SORGULARI</div>
+            <div class="menu-item" data-menu="adres">
+                <i class="fas fa-map-marker-alt"></i> ADRES SORGULARI <i class="fas fa-chevron-right arrow"></i>
+            </div>
+            <div class="submenu" id="adres-menu">
+                <a href="#" class="submenu-item" data-query="adres-api">
+                    ADRES SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+                <a href="#" class="submenu-item" data-query="haneadres">
+                    HANE ADRES SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+            </div>
+
+            <!-- DİĞER SORGULAR -->
+            <div class="menu-title">DİĞER SORGULAR</div>
+            <div class="menu-item" data-menu="diger">
+                <i class="fas fa-cogs"></i> DİĞER SORGULAR <i class="fas fa-chevron-right arrow"></i>
+            </div>
+            <div class="submenu" id="diger-menu">
+                <a href="#" class="submenu-item" data-query="iban-api">
+                    IBAN SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+                <a href="#" class="submenu-item" data-query="log">
+                    SİTE LOG SORGUSU <span class="premium-badge">PREMIUM</span>
+                </a>
+                <a href="#" class="submenu-item" data-query="kimlik">
+                    KİMLİK ARŞİVİ <span class="premium-badge">PREMIUM</span>
+                </a>
+            </div>
+
+            <!-- ÖZEL ARAÇLAR -->
+            <div class="menu-title">ÖZEL ARAÇLAR</div>
+            <a href="#" class="menu-item" data-query="egm">
+                <i class="fas fa-exclamation-triangle"></i> EGM İHBAR <span class="premium-badge">PREMIUM</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <button class="menu-toggle" id="menuToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Welcome Section -->
+        <div class="welcome-section" id="welcome-section">
+            <div class="welcome-icon">
+                <i class="fas fa-crown"></i>
+            </div>
+            <h1>KOMUTAN SYSTEM'E HOŞGELDİN KRAL</h1>
+            <p>SOL ÜSTTEKİ MENÜDEN SORGU SEÇENEKLERİNE ERİŞEBİLİRSİN İYİ SORGULAR.</p>
+        </div>
+
+        <!-- Query Sections -->
+        <div class="query-section" id="query-section">
+            <h2 class="query-title" id="query-title">Sorgu Başlığı</h2>
+            
+            <form id="query-form">
+                <div class="form-group" id="input-fields">
+                    <!-- Input fields will be dynamically added here -->
+                </div>
+                
+                <button type="submit" class="btn">
+                    <i class="fas fa-search"></i> Sorgula
+                </button>
+            </form>
+            
+            <div class="result-section" id="result-section">
+                <h3 class="result-title">Sorgu Sonucu</h3>
+                <div class="result-content" id="result-content">
+                    <!-- Results will be displayed here -->
+                </div>
+                <button class="btn back-button" id="back-button">
+                    <i class="fas fa-arrow-left"></i> Geri Dön
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Menu Toggle
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        const mainContent = document.querySelector('.main-content');
+        
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+        
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768 && !sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        // Submenu Toggle
+        document.querySelectorAll('.menu-item[data-menu]').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const menuId = item.getAttribute('data-menu');
+                const submenu = document.getElementById(`${menuId}-menu`);
+                
+                // Close other submenus
+                document.querySelectorAll('.submenu').forEach(sm => {
+                    if (sm !== submenu) {
+                        sm.classList.remove('active');
+                    }
+                });
+                
+                // Remove active class from other menu items
+                document.querySelectorAll('.menu-item[data-menu]').forEach(mi => {
+                    if (mi !== item) {
+                        mi.classList.remove('active');
+                    }
+                });
+                
+                // Toggle current submenu
+                submenu.classList.toggle('active');
+                item.classList.toggle('active');
+            });
+        });
+        
+        // Query Handling
+        const welcomeSection = document.getElementById('welcome-section');
+        const querySection = document.getElementById('query-section');
+        const queryTitle = document.getElementById('query-title');
+        const inputFields = document.getElementById('input-fields');
+        const queryForm = document.getElementById('query-form');
+        const resultSection = document.getElementById('result-section');
+        const resultContent = document.getElementById('result-content');
+        const backButton = document.getElementById('back-button');
+        
+        // API endpoints
+        const apiEndpoints = {
+            'soyagaci': { url: 'https://dosya.alwaysdata.net/api/soyagaci.php', param: 'tc', label: 'TC Kimlik No' },
+            'log': { url: 'https://dosya.alwaysdata.net/api/log.php', param: 'site', label: 'Site Adresi' },
+            'kardes': { url: 'https://dosya.alwaysdata.net/api/kardes.php', param: 'tc', label: 'TC Kimlik No' },
+            'cocuk': { url: 'https://dosya.alwaysdata.net/api/cocuk.php', param: 'tc', label: 'TC Kimlik No' },
+            'es': { url: 'https://dosya.alwaysdata.net/api/es.php', param: 'tc', label: 'TC Kimlik No' },
+            'iban-api': { url: 'https://dosya.alwaysdata.net/api/iban.php', param: 'iban', label: 'IBAN No' },
+            'yas': { url: 'https://dosya.alwaysdata.net/api/yas.php', param: 'tc', label: 'TC Kimlik No' },
+            'sulale': { url: 'https://dosya.alwaysdata.net/api/sulale.php', param: 'tc', label: 'TC Kimlik No' },
+            'burc': { url: 'https://dosya.alwaysdata.net/api/burc.php', param: 'tc', label: 'TC Kimlik No' },
+            'tc2': { url: 'https://dosya.alwaysdata.net/api/tc2.php', param: 'tc', label: 'TC Kimlik No' },
+            'haneadres': { url: 'https://dosya.alwaysdata.net/api/haneadres.php', param: 'tc', label: 'TC Kimlik No' },
+            'adres-api': { url: 'https://dosya.alwaysdata.net/api/adres.php', param: 'tc', label: 'TC Kimlik No' },
+            'operator': { url: 'https://dosya.alwaysdata.net/api/gncloperator.php', param: 'numara', label: 'Telefon Numarası' },
+            'aile': { url: 'https://dosya.alwaysdata.net/api/aile.php', param: 'tc', label: 'TC Kimlik No' },
+            'tc': { url: 'https://dosya.alwaysdata.net/api/tc.php', param: 'tc', label: 'TC Kimlik No' },
+            'adsoyad': { 
+                url: 'https://dosya.alwaysdata.net/api/adsoyad.php', 
+                params: ['ad', 'soyad', 'il', 'ilce'], 
+                labels: ['Ad', 'Soyad', 'İl', 'İlçe'] 
+            },
+            'gsm-tc': { url: 'https://dosya.alwaysdata.net/api/gsmtc.php', param: 'gsm', label: 'GSM Numarası' },
+            'tc-gsm': { url: 'https://dosya.alwaysdata.net/api/tcgsm.php', param: 'tc', label: 'TC Kimlik No' }
+        };
+        
+        // Query titles
+        const queryTitles = {
+            'soyagaci': 'SOY AĞACI SORGUSU',
+            'log': 'SİTE LOG SORGUSU',
+            'kardes': 'KARDEŞ SORGUSU',
+            'cocuk': 'ÇOCUK SORGUSU',
+            'es': 'EŞ SORGUSU',
+            'iban-api': 'IBAN SORGUSU',
+            'yas': 'YAŞ SORGUSU',
+            'sulale': 'SÜLALE SORGUSU',
+            'burc': 'BURÇ SORGUSU',
+            'tc2': 'TC SORGUSU 2',
+            'haneadres': 'HANE ADRES SORGUSU',
+            'adres-api': 'ADRES SORGUSU',
+            'operator': 'GSM OPERATÖR SORGUSU',
+            'aile': 'AİLE SORGUSU',
+            'tc': 'TC SORGUSU',
+            'adsoyad': 'AD SOYAD SORGUSU',
+            'egm': 'EGM İHBAR SİSTEMİ',
+            'kimlik': 'KİMLİK ARŞİVİ SORGUSU',
+            'gsm-tc': 'GSM TC SORGUSU',
+            'tc-gsm': 'TC GSM SORGUSU'
+        };
+        
+        // Menu item click handlers
+        document.querySelectorAll('.menu-item, .submenu-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const queryType = item.getAttribute('data-query');
+                
+                if (queryType) {
+                    // Close sidebar on mobile
+                    if (window.innerWidth <= 768) {
+                        sidebar.classList.remove('active');
+                    }
+                    
+                    // Hide welcome section and show query section
+                    welcomeSection.style.display = 'none';
+                    querySection.classList.add('active');
+                    
+                    // Set query title
+                    queryTitle.textContent = queryTitles[queryType] || 'Sorgu';
+                    
+                    // Clear previous input fields
+                    inputFields.innerHTML = '';
+                    
+                    // Special handling for EGM İhbar
+                    if (queryType === 'egm') {
+                        createEgmForm();
+                        queryForm.setAttribute('data-query-type', 'egm');
+                    } 
+                    // Create input fields based on query type
+                    else if (apiEndpoints[queryType]) {
+                        const endpoint = apiEndpoints[queryType];
+                        
+                        if (endpoint.params) {
+                            // Multiple parameters (like adsoyad)
+                            endpoint.params.forEach((param, index) => {
+                                const div = document.createElement('div');
+                                div.className = 'form-group';
+                                
+                                const label = document.createElement('label');
+                                label.textContent = endpoint.labels[index];
+                                label.setAttribute('for', param);
+                                
+                                const input = document.createElement('input');
+                                input.type = 'text';
+                                input.id = param;
+                                input.name = param;
+                                input.className = 'form-control';
+                                input.placeholder = ` ${endpoint.labels[index]} girin`;
+                                
+                                div.appendChild(label);
+                                div.appendChild(input);
+                                inputFields.appendChild(div);
+                            });
+                        } else {
+                            // Single parameter
+                            const div = document.createElement('div');
+                            div.className = 'form-group';
+                            
+                            const label = document.createElement('label');
+                            label.textContent = endpoint.label;
+                            label.setAttribute('for', endpoint.param);
+                            
+                            const input = document.createElement('input');
+                            input.type = 'text';
+                            input.id = endpoint.param;
+                            input.name = endpoint.param;
+                            input.className = 'form-control';
+                            input.placeholder = ` ${endpoint.label} girin`;
+                            
+                            div.appendChild(label);
+                            div.appendChild(input);
+                            inputFields.appendChild(div);
+                        }
+                        
+                        // Store current query type for form submission
+                        queryForm.setAttribute('data-query-type', queryType);
+                    } else {
+                        // For premium features without API
+                        const div = document.createElement('div');
+                        div.className = 'form-group';
+                        
+                        const message = document.createElement('p');
+                        message.textContent = 'Bu özellik premium üyelik gerektirir.';
+                        message.style.color = '#ffd700';
+                        message.style.textAlign = 'center';
+                        message.style.fontWeight = 'bold';
+                        message.style.textShadow = '0 0 5px rgba(255, 215, 0, 0.5)';
+                        
+                        div.appendChild(message);
+                        inputFields.appendChild(div);
+                        
+                        // Disable form submission
+                        queryForm.onsubmit = (e) => {
+                            e.preventDefault();
+                            alert('Bu özellik premium üyelik gerektirir!');
+                        };
+                    }
+                    
+                    // Hide result section
+                    resultSection.classList.remove('active');
+                }
+            });
+        });
+        
+        // Create EGM İhbar Form
+        function createEgmForm() {
+            inputFields.innerHTML = '';
+            inputFields.className = 'egm-form';
+            
+            // Şahıs Bilgileri
+            const personSection = document.createElement('div');
+            personSection.innerHTML = '<h3 style="color:#ffd700; margin-bottom:15px; text-shadow:0 0 5px rgba(255,215,0,0.5); border-bottom:1px solid rgba(255,215,0,0.3); padding-bottom:5px;">Şahıs Bilgileri</h3>';
+            inputFields.appendChild(personSection);
+            
+            const row1 = document.createElement('div');
+            row1.className = 'form-row';
+            
+            const tcDiv = document.createElement('div');
+            tcDiv.className = 'form-group';
+            tcDiv.innerHTML = `
+                <label for="tc">TC Kimlik No</label>
+                <input type="text" id="tc" name="tc" class="form-control" placeholder=" TC Kimlik No girin" maxlength="11">
+            `;
+            
+            const adDiv = document.createElement('div');
+            adDiv.className = 'form-group';
+            adDiv.innerHTML = `
+                <label for="ad">Ad</label>
+                <input type="text" id="ad" name="ad" class="form-control" placeholder=" Ad girin">
+            `;
+            
+            row1.appendChild(tcDiv);
+            row1.appendChild(adDiv);
+            inputFields.appendChild(row1);
+            
+            const row2 = document.createElement('div');
+            row2.className = 'form-row';
+            
+            const soyadDiv = document.createElement('div');
+            soyadDiv.className = 'form-group';
+            soyadDiv.innerHTML = `
+                <label for="soyad">Soyad</label>
+                <input type="text" id="soyad" name="soyad" class="form-control" placeholder=" Soyad girin">
+            `;
+            
+            const telefonDiv = document.createElement('div');
+            telefonDiv.className = 'form-group';
+            telefonDiv.innerHTML = `
+                <label for="telefon">Telefon</label>
+                <input type="text" id="telefon" name="telefon" class="form-control" placeholder=" Telefon girin">
+            `;
+            
+            row2.appendChild(soyadDiv);
+            row2.appendChild(telefonDiv);
+            inputFields.appendChild(row2);
+            
+            // İhbar Detayları
+            const ihbarSection = document.createElement('div');
+            ihbarSection.innerHTML = '<h3 style="color:#ffd700; margin:20px 0 15px; text-shadow:0 0 5px rgba(255,215,0,0.5); border-bottom:1px solid rgba(255,215,0,0.3); padding-bottom:5px;">İhbar Detayları</h3>';
+            inputFields.appendChild(ihbarSection);
+            
+            const ihbarDiv = document.createElement('div');
+            ihbarDiv.className = 'form-group';
+            ihbarDiv.innerHTML = `
+                <label for="ihbar">İhbar Detayları</label>
+                <textarea id="ihbar" name="ihbar" class="form-control" placeholder=" İhbar detaylarını yazın..."></textarea>
+            `;
+            inputFields.appendChild(ihbarDiv);
+            
+            const adresDiv = document.createElement('div');
+            adresDiv.className = 'form-group';
+            adresDiv.innerHTML = `
+                <label for="adres">Adres</label>
+                <textarea id="adres" name="adres" class="form-control" placeholder=" Adres bilgilerini yazın..."></textarea>
+            `;
+            inputFields.appendChild(adresDiv);
+        }
+        
+        // Form submission
+        queryForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const queryType = queryForm.getAttribute('data-query-type');
+            
+            if (queryType === 'egm') {
+                // EGM İhbar işleme
+                const tc = document.querySelector('[name="tc"]').value;
+                const ad = document.querySelector('[name="ad"]').value;
+                const soyad = document.querySelector('[name="soyad"]').value;
+                const telefon = document.querySelector('[name="telefon"]').value;
+                const ihbar = document.querySelector('[name="ihbar"]').value;
+                const adres = document.querySelector('[name="adres"]').value;
+                
+                if (!tc || !ad || !soyad || !ihbar) {
+                    alert('Lütfen zorunlu alanları doldurun!');
+                    return;
+                }
+                
+                // İhbar oluştur
+                const ihbarRaporu = `
+EGM İHBAR RAPORU
+================
+Tarih: ${new Date().toLocaleString('tr-TR')}
+
+ŞAHIS BİLGİLERİ:
+----------------
+TC Kimlik: ${tc}
+Ad: ${ad}
+Soyad: ${soyad}
+Telefon: ${telefon || 'Belirtilmemiş'}
+
+ADRES:
+------
+${adres || 'Belirtilmemiş'}
+
+İHBAR DETAYLARI:
+----------------
+${ihbar}
+
+İhbar sisteme kaydedilmiştir.
+İhbar No: ${Math.floor(100000 + Math.random() * 900000)}
+                `;
+                
+                resultContent.textContent = ihbarRaporu;
+                resultSection.classList.add('active');
+                
+            } else if (apiEndpoints[queryType]) {
+                const endpoint = apiEndpoints[queryType];
+                let apiUrl = endpoint.url;
+                
+                if (endpoint.params) {
+                    // Build URL with multiple parameters
+                    const params = endpoint.params.map(param => {
+                        const input = document.querySelector(`[name="${param}"]`);
+                        return `${param}=${input.value}`;
+                    });
+                    
+                    apiUrl += '?' + params.join('&');
+                } else {
+                    // Build URL with single parameter
+                    const inputValue = document.querySelector(`[name="${endpoint.param}"]`).value;
+                    apiUrl += `?${endpoint.param}=${inputValue}`;
+                }
+                
+                // Show loading state
+                resultContent.textContent = 'Sorgu yapılıyor...';
+                resultSection.classList.add('active');
+                
+                // Make API request
+                fetch(apiUrl)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('API yanıt vermedi');
+                        }
+                        return response.text();
+                    })
+                    .then(data => {
+                        resultContent.textContent = data || 'Sonuç bulunamadı.';
+                    })
+                    .catch(error => {
+                        resultContent.textContent = 'Sorgu sırasında hata oluştu: ' + error.message;
+                    });
+            }
+        });
+        
+        // Back button
+        backButton.addEventListener('click', () => {
+            resultSection.classList.remove('active');
+        });
+    </script>
+</body>
+</html>
